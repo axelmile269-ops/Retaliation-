@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Sector Retaliate — FAZZBUNNY Entertainment</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Josefin+Sans:wght@200;300;400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:root{--bg:#06070c;--text:#bfbab2;--text-dim:#606060;--text-bright:#e8e2d8;--accent:#7a8a6a;--accent-dim:#2e3820;--orange:#8a4a1a;--steel:#3a4a5a}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Cormorant Garamond",serif;overflow-x:hidden}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.7}
+#ambient-overlay{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:background-color 4s ease;background-color:transparent}
+#ff-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
+/* COVER */
+#cover{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;padding:60px 24px;text-align:center}
+.pub-line{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:6px;color:var(--text-dim);text-transform:uppercase;margin-bottom:60px;opacity:0;animation:fadeUp 1.2s ease forwards .3s}
+.title-block{text-align:center}
+.title-sector{font-family:"Oswald",sans-serif;font-weight:700;font-size:clamp(48px,13vw,120px);color:var(--text-bright);letter-spacing:.12em;line-height:.9;opacity:0;animation:fadeUp 1.4s ease forwards .8s;text-transform:uppercase;text-shadow:0 0 40px rgba(80,100,60,.2),0 2px 0 rgba(0,0,0,.8)}
+.title-retaliate{font-family:"Oswald",sans-serif;font-weight:400;font-size:clamp(18px,4.5vw,42px);color:var(--accent);letter-spacing:.35em;text-transform:uppercase;opacity:0;animation:fadeUp 1.2s ease forwards 1.4s;margin-top:4px}
+.title-rule{width:100%;max-width:420px;height:1px;background:linear-gradient(to right,transparent,var(--accent-dim),transparent);margin:28px auto;opacity:0;animation:fadeUp 1s ease forwards 1.9s}
+.cover-sub{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:8px;color:var(--text-dim);text-transform:uppercase;opacity:0;animation:fadeUp 1s ease forwards 2.3s}
+.cover-author{margin-top:70px;opacity:0;animation:fadeUp 1.4s ease forwards 3s}
+.cover-author span{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:5px;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:8px}
+.cover-author strong{font-family:"Oswald",sans-serif;font-weight:400;font-size:clamp(14px,2vw,18px);color:var(--accent);letter-spacing:4px;text-transform:uppercase}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:fadeUp 1s ease forwards 3.8s;cursor:pointer}
+.scroll-hint span{font-family:"Josefin Sans",sans-serif;font-size:9px;letter-spacing:6px;color:rgba(122,138,106,.4);text-transform:uppercase}
+.scroll-line{width:1px;height:38px;background:linear-gradient(to bottom,var(--accent-dim),transparent);animation:scrollPulse 2s ease-in-out infinite}
+/* CHAPTER */
+.chapter-divider{position:relative;z-index:5;text-align:center;padding:90px 20px 55px;border-top:1px solid rgba(122,138,106,.06)}
+.chapter-label{font-family:"Josefin Sans",sans-serif;font-weight:300;font-size:9px;letter-spacing:8px;color:var(--text-dim);text-transform:uppercase;margin-bottom:18px}
+.chapter-title{font-family:"Oswald",sans-serif;font-weight:600;font-size:clamp(24px,5vw,48px);color:var(--text-bright);letter-spacing:4px;text-transform:uppercase}
+.chapter-ornament{margin-top:28px;display:flex;align-items:center;justify-content:center;gap:18px}
+.chapter-ornament::before,.chapter-ornament::after{content:"";display:block;width:55px;height:1px;background:var(--accent-dim)}
+.chapter-ornament span{font-size:8px;color:var(--accent-dim)}
+/* NOVEL TEXT */
+.novel-section{position:relative;z-index:5;max-width:680px;margin:0 auto;padding:0 28px 90px}
+.novel-section p{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(17px,2.3vw,20px);line-height:2.1;color:var(--text);margin-bottom:1.8em;text-align:left;word-break:normal;overflow-wrap:break-word}
+.novel-section p:first-child::first-letter{font-size:3.8em;font-weight:300;float:left;line-height:.82;margin:.06em .1em 0 0;color:var(--accent);font-style:italic;font-family:"Cormorant Garamond",serif}
+.novel-section p em{font-style:italic;color:var(--text-bright)}
+.scene-break{text-align:center;margin:3em 0;color:var(--accent-dim);font-family:"Josefin Sans",sans-serif;font-size:11px;letter-spacing:8px;position:relative;z-index:5}
+/* INTEL BLOCK */
+.intel-block{background:rgba(6,8,14,.85);border:1px solid rgba(60,80,50,.2);border-left:3px solid var(--accent);padding:1.2rem 1.5rem;margin:2.5rem 0;font-family:"Share Tech Mono",monospace;font-size:.78rem;color:rgba(160,180,140,.75);line-height:1.9;position:relative;z-index:5}
+.intel-header{font-size:.68rem;letter-spacing:.25em;color:rgba(100,120,80,.65);text-transform:uppercase;margin-bottom:.7rem;padding-bottom:.5rem;border-bottom:1px solid rgba(60,80,50,.12)}
+/* TRANSMISSION */
+.transmission{background:rgba(7,9,14,.78);border:1px solid rgba(80,90,70,.1);border-left:2px solid var(--accent-dim);padding:1.2rem 1.5rem;margin:2.5rem 0;font-family:"Share Tech Mono",monospace;font-size:.78rem;color:var(--text-dim);line-height:1.9;position:relative;z-index:5}
+.transmission-header{font-size:.68rem;letter-spacing:.2em;color:rgba(120,140,100,.45);text-transform:uppercase;margin-bottom:.8rem;padding-bottom:.6rem;border-bottom:1px solid rgba(80,90,70,.07)}
+.static-txt{color:rgba(100,110,80,.22)}
+/* END MATTER */
+.end-matter{position:relative;z-index:5;text-align:center;padding:80px 20px 140px;border-top:1px solid rgba(122,138,106,.06)}
+.end-matter p{font-family:"Josefin Sans",sans-serif;font-weight:200;font-size:9px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px}
+.final-line{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(14px,2vw,17px);color:rgba(140,160,120,.5);letter-spacing:1px;line-height:2;max-width:520px;margin:40px auto 0}
+/* KEYFRAMES */
+.char-glitch{display:inline-block}
+@keyframes cg{0%{transform:translate(0);opacity:1}15%{transform:translate(-2px,0);opacity:.8;text-shadow:1px 0 rgba(100,200,100,.7),-1px 0 rgba(200,100,50,.7)}35%{transform:translate(2px,0);opacity:.9}55%{transform:translate(0);opacity:1}100%{transform:translate(0);opacity:1}}
+.glitching{animation:cg .3s steps(1) forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes scrollPulse{0%,100%{opacity:.3}50%{opacity:1}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:480px){.novel-section{padding:0 16px 65px}.novel-section p{font-size:16px;line-height:1.95}.chapter-title{letter-spacing:2px}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div id="ambient-overlay"></div>
+<canvas id="ff-canvas"></canvas>
+
+<!-- COVER -->
+<section id="cover" data-ch="cover">
+  <div class="pub-line">FAZZBUNNY Entertainment&#8482; &mdash; Original Story &mdash; 2026</div>
+  <div class="title-block" id="title-block">
+    <div class="title-sector" id="title-main">SECTOR</div>
+    <div class="title-retaliate" id="title-sub">RETALIATE</div>
+    <div class="title-rule"></div>
+    <div class="cover-sub">A &nbsp; N O V E L &nbsp; &mdash; &nbsp; 2 0 5 4</div>
+  </div>
+  <div class="cover-author"><span>A Novel by</span><strong>Axel Mile Escartin</strong></div>
+  <div class="scroll-hint" id="begin-btn"><span>Begin</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- PROLOGUE -->
+<div class="chapter-divider reveal" data-ch="prologue" id="prologue-start">
+  <div class="chapter-label">Prologue</div>
+  <div class="chapter-title">2051</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="prologue">
+<p class="reveal">The house was still standing when he got back.</p>
+<p class="reveal">That was the thing that never left him. Not the bodies. Not the silence. The house. Still standing in the middle of a street where everything else had been reduced to scorched concrete and ash, the walls intact, the door slightly open the way it always was when someone had left in a hurry and expected to come back shortly. The house stood there looking completely ordinary and Callum Reid stood in the road forty meters away and understood that ordinary was the most terrible thing the world had ever shown him.</p>
+<p class="reveal">He had been two sectors over when the dispersal began. He would spend years calculating the distance &mdash; twelve kilometers, twenty-two minutes by foot, eleven minutes if he had run. Eleven minutes. He had not known to run. Nobody had known to run because nobody had been told what was happening, because what was happening had been designed specifically to look like an infrastructure failure, a contamination event, a tragedy rather than a decision.</p>
+<p class="reveal">The radiation was not a weapon, technically. TRIAS Corp's internal documentation &mdash; which would not become public until Mira Santos's broadcast reached the right hands three years later &mdash; referred to it as a population density calibration protocol. A test of dispersal patterns. A study of how quickly a mutagen variant traveled through a civilian water supply under normal consumption conditions. The sector had been chosen because of its demographic profile, its water infrastructure age, and its distance from TRIAS Corp assets that needed protecting.</p>
+<p class="reveal">Not a weapon. A study.</p>
+<p class="reveal">Callum's wife Elena had gone to the community tap that morning because their building's water pressure had dropped overnight &mdash; an infrastructure failure, or what looked like one, which in retrospect had been part of the protocol's setup phase. His daughter Maya had gone with her because Maya was seven years old and went everywhere her mother went.</p>
+<p class="reveal">He had been repairing a collapsed overpass support two sectors over. Civil engineering. The kind of work that took him away from home early and brought him back late and that he had spent years promising himself he would cut back on, do less of, be home more for.</p>
+<p class="reveal">He stood in the road forty meters from the house that was still standing and did not go inside for a very long time. He understood that when he went inside, the distance between what he knew and what he had seen would collapse, and he would not be the same person afterward. The forty meters were the last of what he had been.</p>
+<p class="reveal">He went inside.</p>
+<p class="reveal">He was not the same person afterward.</p>
+</section>
+
+<!-- ACT 1 CH 1 -->
+<div class="chapter-divider reveal" data-ch="ch1" id="ch1">
+  <div class="chapter-label">Act One &mdash; Chapter One</div>
+  <div class="chapter-title">Three Years Later</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch1">
+<p class="reveal">The convoy came through Sector 7 at 0340 hours, which was the wrong time for a supply run and the right time for something you did not want witnessed.</p>
+<p class="reveal">Callum Reid watched it from the fourth floor of a building that used to be an administrative office and was now a skeleton of exposed rebar and cracked concrete with a clear sightline to the road below. He was lying flat on a section of intact flooring near the window, binoculars to his face, not moving. He had been in this position for three hours. At forty-four he was not as comfortable with three hours on concrete as he had been at thirty, but he had learned that discomfort was information your body was giving you and that you could choose to receive that information later, after the work was done.</p>
+<p class="reveal">Below him: four armored vehicles moving in a protective formation around a central transport unit. TRIAS Corp markings on the flanking vehicles &mdash; the new livery, post-2052, the one that had replaced the medical cross with a cleaner geometric logo after the San Heredio files went public and the old branding became a liability. The transport unit had no markings at all, which told him more than markings would have.</p>
+<p class="reveal">He pressed the transmit button on his collar twice. Two clicks. The signal for <em>count confirmed, proceed.</em></p>
+<p class="reveal">The response came back: two clicks. Then one more. <em>Understood. Ready.</em></p>
+<p class="reveal">He put the binoculars down and waited.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">The ambush went wrong at the third vehicle, which was when things always went wrong because the third vehicle was where the professionals were. Not TRIAS Corp security &mdash; something else, something wearing unmarked kit and moving with the specific economy of people who had done this particular job many times in many places. Callum counted four of them exiting the vehicle before Duro's shaped charge took out the lead unit and the engagement proper began.</p>
+<p class="reveal">He was down from the fourth floor in forty seconds, moving through the stairwell he had pre-walked three times the night before, emerging on the street in the smoke and noise of a fight that was already not going according to the plan they had spent two weeks building.</p>
+<p class="reveal">&#8220;Priest &mdash; south flank, four professionals, not corp security,&#8221; he said into the collar. &#8220;Sable, get to the transport. Whatever's in it we need it in the next ninety seconds.&#8221;</p>
+<p class="reveal">&#8220;I'm already there,&#8221; Sable said. She sounded irritated, which was how she always sounded, which was how he knew she was fine.</p>
+<p class="reveal">He moved into the engagement with the particular absence of urgency that people who had confused for fearlessness but was actually something else &mdash; a quality of presence in the immediate moment that came from having already lost the thing that fear was supposed to protect. He was not fearless. He simply did not process threat the same way a person with everything to lose processed it. The math was different when the worst had already happened.</p>
+<p class="reveal">The four professionals were good. Two of them were better than good. He knew this within eight seconds of engaging the first one and adjusted accordingly &mdash; not trying to win the exchange, trying to create enough chaos to cover Sable at the transport, trying to keep Priest alive on the south flank, trying to get out in under ninety seconds with whatever was in that unmarked vehicle.</p>
+<p class="reveal">They got out in a hundred and twelve seconds. Callum was bleeding from a cut above his left eye that he would not look at properly until they were two kilometers away and Lena had stopped the bleeding and told him it needed stitches and he had said he knew and she had stitched it anyway without further discussion, the way things got done among people who had been doing them together long enough.</p>
+</section>
+
+<!-- ACT 1 CH 2 -->
+<div class="chapter-divider reveal" data-ch="ch2" id="ch2">
+  <div class="chapter-label">Act One &mdash; Chapter Two</div>
+  <div class="chapter-title">The Remnants</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch2">
+<p class="reveal">Their base was in a water treatment facility three kilometers east of Sector 7's boundary, in the part of the district that had been classified as permanently uninhabitable after the 2052 atmospheric contamination and therefore received no TRIAS Corp patrol attention whatsoever. The contamination had been real but it had cleared eight months ago. TRIAS Corp's monitoring systems had not updated their records, which was either bureaucratic inefficiency or deliberate &mdash; another sealed zone, another forgotten place, another area of the map that the organization had quietly decided did not require their attention anymore.</p>
+<p class="reveal">There were eight of them. Had been twelve, for a while. Were eight now.</p>
+<p class="reveal">Priest was the oldest &mdash; fifty-eight, former military from before the collapse, carrying the specific posture of someone who had spent decades having it imposed on them and could not entirely shed it even in a world where the authority that had imposed it had dissolved. He was the only one of them with formal combat training and he made no particular show of this. He taught what was useful and kept the rest to himself.</p>
+<p class="reveal">Duro had worked construction for twenty years before the sector purges began. He was large in the way that came from two decades of physical labor and he was gentle in the way that large men sometimes were when they had spent enough time understanding that size was a responsibility rather than an advantage. He was the one who had found Callum, three weeks after Elena and Maya, sitting in the road outside what had been their neighborhood, not going anywhere and not intending to. He had sat down beside him without saying anything for an hour and then said: <em>there's a group. If you want.</em></p>
+<p class="reveal">Sable had been a field medic with a disaster response organization before the TRIAS Corp militarization had rendered disaster response organizations redundant by rendering disasters permanent. She was twenty-nine, which in the current world felt simultaneously very young and very old. She had opinions about everything and shared them with the specific efficiency of someone who had decided that diplomatic softening was a luxury the timeline did not permit.</p>
+<p class="reveal">Lena was twenty-three. She had grown up in the collapse, which meant she had not grown up in a world where the things around her had been designed to work reliably, and had therefore developed an extraordinary intuitive relationship with things that were broken &mdash; what could be made to work again, at what cost, for how long. She had salvaged their communication equipment from four different systems' component parts and maintained it with the focused tenderness of someone who understood that it was the difference between the group functioning and the group dying.</p>
+<p class="reveal">Tomas had joined them eleven months ago from a cell operating three sectors south. He was quiet with the specific quality of quiet that meant he was always listening, always cataloguing, always producing assessments of the space he was in that he shared only when they were directly relevant. He moved like someone who had learned early that being noticed was the beginning of being targeted.</p>
+<p class="reveal">The other three &mdash; Cole, Vera, Jax &mdash; had their own histories and their own reasons and carried them in the particular way that people carried reasons in 2054: close, not discussed, present in every decision without being named in any of them.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">They laid out the contents of the transport unit on the facility's main floor under work lights that Lena had wired into a salvaged solar accumulator. Most of it was what they had expected &mdash; pharmaceutical components, nutrition supplements, encrypted equipment cases that Lena was already working on. Standard supply run. The kind of thing TRIAS Corp moved through civilian sectors in unmarked vehicles at 0340 hours when they did not want civilians asking why a corporation with a medical cross on its vehicles was transporting military-grade encrypted equipment through a residential district.</p>
+<p class="reveal">Then Lena opened the fourth case and went very still.</p>
+<p class="reveal">&#8220;Callum,&#8221; she said.</p>
+<p class="reveal">He crossed to her. Inside the case: not equipment. Documents. Physical documents &mdash; printed, not digital, which in 2054 meant something you did not want to exist in any system that could be accessed, traced, or wiped remotely. Filed in sealed pouches with a classification designation he had not seen before and that Priest, looking over his shoulder, recognized and went slightly pale recognizing.</p>
+<p class="reveal">&#8220;That's ORDEN-level clearance,&#8221; Priest said. Quietly. &#8220;I've only ever seen that designation on two other documents in my life. Both times I was told I had never seen them.&#8221;</p>
+<p class="reveal">Callum opened the first pouch.</p>
+<p class="reveal">He read it once quickly to understand what it was. Then he read it again slowly because what it was required reading twice.</p>
+<p class="reveal">It was a timeline. Dates and coordinates and operational phases. The language was the same clinical stripped language he had read in the San Heredio files that had come out of Mira Santos's broadcast three years ago &mdash; the language of people who had stopped needing to justify their work to anyone they considered worth justifying it to. But the scale was different. The San Heredio files had described one city. This timeline described everything.</p>
+<p class="reveal">Orbital infrastructure. Departure windows. Cleansing protocols. A date.</p>
+<p class="reveal">He looked at the date. He looked at it for a long time.</p>
+<p class="reveal">&#8220;How long?&#8221; Duro asked from across the room. He could read Callum's face the way people read faces they had sat in roads with.</p>
+<p class="reveal">Callum set the document down on the table. He looked at his team &mdash; his eight people, his reasons for being functional, his evidence that something worth protecting still existed in the world.</p>
+<p class="reveal">&#8220;Two years,&#8221; he said. &#8220;Fourteen months if the accelerated phase is already in motion.&#8221;</p>
+<p class="reveal">The room was quiet. The work lights hummed. Outside, somewhere in the dead zones of what used to be a functioning district, a TRIAS Corp patrol drone ran its route at the altitude that had been calculated to be visible enough to suppress activity and quiet enough to be ignored.</p>
+<p class="reveal">&#8220;Then we have work to do,&#8221; Priest said.</p>
+</section>
+
+<!-- ACT 1 CH 3 -->
+<div class="chapter-divider reveal" data-ch="ch3" id="ch3">
+  <div class="chapter-label">Act One &mdash; Chapter Three</div>
+  <div class="chapter-title">The World Outside</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch3">
+<p class="reveal">In 2054 the world outside the secured zones looked like something that had been in the process of ending for so long that the process had become normal.</p>
+<p class="reveal">The mutations had spread beyond San Heredio. This was the fact that TRIAS Corp's public communications had spent three years characterizing as isolated contamination events in specific demographic zones while their internal documentation &mdash; now partially public, thanks to the Santos broadcast &mdash; described as the anticipated Phase Five population distribution. The entities that Elias Vega and Mira Santos had encountered in that sealed city in 2048 were not unique to that city. They were the advanced expression of a biological program that had been running at lower intensities across dozens of sectors simultaneously for years. San Heredio had simply been where the program ran at full power. The rest of the world had been running at twenty percent, thirty percent, enough to produce variants that the public called infected and the streets called wrong and the TRIAS Corp files called operational prototypes in ambient deployment phase.</p>
+<p class="reveal">The robots had come later. Not robots in the science fiction sense &mdash; not humanoid machines with faces and intentions. Military units. Autonomous defense platforms designed for sector control, crowd suppression, perimeter enforcement. TRIAS Corp had introduced them as civilian security infrastructure in 2052, citing the mutation crisis as justification for enhanced public safety measures. By 2053 they were in every major surviving urban center. By 2054 the distinction between security infrastructure and military occupation had become a question of framing rather than substance.</p>
+<p class="reveal">Between the mutations in the dead zones and the robots in the secured zones, a significant portion of the surviving human population lived in the space between &mdash; in the unsecured districts, in the reclaimed industrial buildings, in the networks of tunnels and repurposed infrastructure that the resistance cells called the underground and TRIAS Corp called the unregistered population problem.</p>
+<p class="reveal">Callum had spent two years in this space. He knew it the way he had known his civil engineering projects &mdash; structurally, functionally, with a professional attention to load-bearing elements and failure points. He knew which routes between sectors were passable and which had been compromised by either mutation activity or robot patrol patterns. He knew the locations of fourteen other resistance cells within operational range and had direct communication with six of them. He knew the names and capabilities and breaking points of each of his eight people.</p>
+<p class="reveal">He knew that none of it was sufficient for what the timeline in the ORDEN document described.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">He found Tomas on the roof at 0200, which was where Tomas went when he was thinking through something he had not yet decided to say out loud. Callum brought two cups of the functional approximation of coffee that Lena produced from scavenged ingredients and sat down beside him and looked at the same section of dark horizon that Tomas was looking at.</p>
+<p class="reveal">&#8220;The date on the document,&#8221; Tomas said.</p>
+<p class="reveal">&#8220;Yes.&#8221;</p>
+<p class="reveal">&#8220;Even if every cell we know about moved simultaneously &mdash;&#8221;</p>
+<p class="reveal">&#8220;It's not enough,&#8221; Callum said. &#8220;I know.&#8221;</p>
+<p class="reveal">&#8220;The Santos broadcast. The original signal. There were cells in other regions that organized around it. We've never made contact with them.&#8221;</p>
+<p class="reveal">&#8220;I know.&#8221;</p>
+<p class="reveal">&#8220;There's a cell in the northern network,&#8221; Tomas said carefully. &#8220;I had contact with them before I came south. They were large. Well-supplied. Connected to at least three other cells I know by reputation.&#8221;</p>
+<p class="reveal">Callum looked at him. Tomas did not share information he had not already fully processed. The fact that he was sharing this now, the night after the ORDEN document, meant he had been carrying it as a contingency for some time and had decided the contingency had arrived.</p>
+<p class="reveal">&#8220;How far north?&#8221;</p>
+<p class="reveal">&#8220;Seven sectors. Two days on foot. More if the robot patrol patterns have updated since my information.&#8221;</p>
+<p class="reveal">&#8220;They will have updated.&#8221;</p>
+<p class="reveal">&#8220;Yes,&#8221; Tomas agreed. &#8220;But I know the old patterns, which means I know where the gaps were. Gaps in patrol patterns tend to persist because the systems that generate them optimize for efficiency, not for closing the gaps that human movement has already exploited. The gap I used two years ago is probably still there.&#8221;</p>
+<p class="reveal">Callum drank his functional coffee and thought about a timeline that gave them fourteen months and a target that required a scale of operation none of them had the resources for individually.</p>
+<p class="reveal">&#8220;We leave in the morning,&#8221; he said.</p>
+</section>
+
+<!-- ACT 1 CH 4 -->
+<div class="chapter-divider reveal" data-ch="ch4" id="ch4">
+  <div class="chapter-label">Act One &mdash; Chapter Four</div>
+  <div class="chapter-title">Ashford</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch4">
+<p class="reveal">Director Ashford received the report about the Sector 7 convoy intercept at 0800 hours in his office at the TRIAS Corp regional coordination center, which occupied floors twelve through twenty of a building that had been a financial institution before the collapse and was now one of twelve secured towers maintained as operational infrastructure in what TRIAS Corp's internal maps designated as Zone Alpha.</p>
+<p class="reveal">He read the report with the methodical attention he gave everything &mdash; not because he was particularly alarmed by the intercept, but because he believed that the difference between a manageable problem and an unmanageable one was the quality of attention you gave it in its early stages. The convoy had been carrying routine supplies and one set of documentation that should not have been in a surface transport. That was an internal logistics failure. He noted the failure. He noted the names of the people responsible for the failure. He forwarded appropriate instructions.</p>
+<p class="reveal">Then he considered the documentation itself. What the intercepting cell would find when they opened it. What conclusions they would draw. Whether those conclusions would change their behavior in ways that his timeline could accommodate.</p>
+<p class="reveal">He decided it would accelerate them. Which was, on balance, acceptable. Resistance cells that believed they were operating against a fixed and imminent deadline tended to make larger operational moves than cells operating on general principle. Larger moves were more visible. More visible was easier to address.</p>
+<p class="reveal">He noted this consideration and set the report aside and returned to the primary document he had been reviewing before the interruption: the final confirmation of Phase Three orbital infrastructure completion, which had arrived at 0630 and which he had been savoring in the specific way that he allowed himself to acknowledge completed work. Not celebration. Acknowledgment. There was a difference.</p>
+<p class="reveal">Twenty-two years. He had been working on this architecture for twenty-two years. The biological program, the mechanical program, the orbital system. Three interlocking components of a project that most of the people who worked on individual pieces did not understand as a unified whole. That was the correct way to build something of this scale. Compartmentalization. Necessity. The same principles that made large engineering projects manageable &mdash; and Ashford had always thought of this as an engineering project, fundamentally. The world was a system. The system had failed. You did not mourn failed systems. You replaced them with better ones.</p>
+<p class="reveal">He looked out at Zone Alpha through the floor-to-ceiling windows of his office. Clean streets. Working infrastructure. Citizens who had been selected and processed and placed and who performed the functions of a functioning society with the reliability of a well-maintained system. Not perfect. No system was perfect. But sufficient. A proof of concept for what the replacement would look like, at scale, once the original system had been fully cleared.</p>
+<p class="reveal">He thought about the cell that had intercepted the Sector 7 convoy. About the man who ran it &mdash; Reid, Callum Reid, former civil engineer, flagged in the regional resistance database as a medium-priority threat. The kind of man who had been made useful by personal loss. Personal loss was a reliable motivator but an unreliable strategic framework. Men motivated by grief made decisions based on what they needed rather than what was necessary.</p>
+<p class="reveal">He made a note to increase monitoring in the sectors adjacent to Reid's known operational area.</p>
+<p class="reveal">Then he returned to the orbital completion confirmation and allowed himself, briefly, the acknowledgment of twenty-two years of work arriving at its final phase.</p>
+</section>
+
+<!-- ACT 1 CH 5 -->
+<div class="chapter-divider reveal" data-ch="ch5" id="ch5">
+  <div class="chapter-label">Act One &mdash; Chapter Five</div>
+  <div class="chapter-title">The Gap</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch5">
+<p class="reveal">Tomas's gap was still there. Callum had not expected otherwise &mdash; the confidence with which Tomas had predicted it was the confidence of someone who understood systems rather than merely operating within them. The patrol route ran a forty-minute cycle with a six-minute window at the northwestern junction where two overlapping coverage zones created a dead angle that the system's efficiency optimization had never addressed because the dead angle had never been exploited in a way that triggered a pattern-recognition flag.</p>
+<p class="reveal">It took them four hours to cover seven sectors with a group of five. He had brought Tomas, Sable, Priest, and Cole. The others had stayed at the facility under Duro's management with instructions to move if they received the contingency signal and not to wait for the group to return if they did not receive confirmation within seventy-two hours.</p>
+<p class="reveal">Duro had not argued with this. He had looked at Callum for a moment with the expression that Callum recognized as Duro updating his assessment of how bad the situation actually was and then he had nodded and that had been that.</p>
+<p class="reveal">The seven sectors between their facility and the northern network's location were a study in what 2054 looked like at street level: blocks of intact infrastructure interrupted by zones of complete collapse, the pattern not random but not entirely explicable either, determined by the intersection of robot patrol activity, mutation territory, and the invisible lines of which areas TRIAS Corp had decided were worth maintaining and which were beyond the calculation entirely. Callum read it the way he read structural damage &mdash; looking for the load-bearing elements, the places where the remaining structure was stable, the places where it was stable only by luck and proximity to something genuinely solid.</p>
+<p class="reveal">They moved through it without incident until the fifth sector, when Cole saw something in the rubble of a collapsed residential building that made him stop.</p>
+<p class="reveal">Callum stopped beside him. &#8220;Keep moving.&#8221;</p>
+<p class="reveal">&#8220;There's someone in there.&#8221;</p>
+<p class="reveal">&#8220;Cole.&#8221;</p>
+<p class="reveal">&#8220;I can hear them.&#8221;</p>
+<p class="reveal">Callum listened. He heard it &mdash; a sound from inside the rubble that was not structural settling, not the wind, not the acoustic artifacts of an empty space. Something alive. Something that had been alive long enough in that rubble to have run out of the ability to be loud about it.</p>
+<p class="reveal">He looked at the building. He calculated the time cost. He looked at Tomas, who was already looking at the patrol route on his handheld and had already made the calculation.</p>
+<p class="reveal">&#8220;Eleven minutes,&#8221; Tomas said. &#8220;Before the next coverage window closes.&#8221;</p>
+<p class="reveal">They went in. It took nine minutes. The person inside was a woman, forties, who had been trapped for what smelled like two days and who looked at them with the particular expression of someone who had stopped believing rescue was a category of thing that still happened and was now revising that belief in real time. She could walk. Sable assessed her in ninety seconds and determined she could walk and they moved.</p>
+<p class="reveal">They made the coverage window with forty seconds remaining.</p>
+<p class="reveal">The woman's name was Reyes. Not Commander Reyes &mdash; a different Reyes, a coincidence of names that Callum noted and set aside. She had been part of a cell two sectors north that had been hit three days ago. She was, as far as she knew, the only one who had made it out.</p>
+<p class="reveal">&#8220;You're going to the northern network,&#8221; she said. Not a question. She had read them the way survivors read strangers &mdash; quickly, accurately, from necessity.</p>
+<p class="reveal">&#8220;Yes,&#8221; Callum said.</p>
+<p class="reveal">&#8220;I know someone there,&#8221; she said. &#8220;Someone who will want to hear what you're carrying.&#8221;</p>
+<p class="reveal">He had not told her they were carrying anything. He considered this for a moment and then decided that a woman who had survived two days in rubble after her cell was eliminated and could still read a situation accurately from a nine-minute extraction was a resource rather than a liability.</p>
+<p class="reveal">&#8220;Then come with us,&#8221; he said.</p>
+</section>
+
+<!-- ACT 1 CH 6 -->
+<div class="chapter-divider reveal" data-ch="ch6" id="ch6">
+  <div class="chapter-label">Act One &mdash; Chapter Six</div>
+  <div class="chapter-title">The Northern Network</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch6">
+<p class="reveal">The northern network was larger than Tomas's information had suggested. Not eight, not twelve &mdash; closer to forty people spread across a connected series of locations in a district that had been industrial before the collapse and was now a maze of repurposed factory buildings and underground storage facilities that the robot patrol systems consistently underestimated because their mapping data had been generated from aerial surveys that did not capture the full depth of the sub-ground infrastructure.</p>
+<p class="reveal">The person in charge was a woman named Commander Ash. She was fifty-one, former logistics coordinator for a regional emergency management organization, and she had the specific organizational intelligence of someone who understood that the difference between a group of people surviving and a group of people achieving something was almost entirely a matter of information management. She knew where every resource in her network was, what it could do, and when it would need to be replaced or rested.</p>
+<p class="reveal">She looked at the ORDEN document for twelve minutes without saying anything. Then she looked at Callum.</p>
+<p class="reveal">&#8220;How many cells do you have direct contact with?&#8221;</p>
+<p class="reveal">&#8220;Six with reliable communication. Eight more with intermittent.&#8221;</p>
+<p class="reveal">&#8220;I have eleven direct, fourteen intermittent. Reyes's cell makes fifteen but it's gone.&#8221; She looked at Reyes briefly. &#8220;We are not going to be sufficient.&#8221;</p>
+<p class="reveal">&#8220;No,&#8221; Callum agreed.</p>
+<p class="reveal">&#8220;The Santos network,&#8221; she said. &#8220;The cells that organized around the original broadcast. There are groups operating in sectors we've never been able to reach. Coastal regions. The southern archipelago. International cells that received the broadcast signal on the three non-NBI frequencies.&#8221;</p>
+<p class="reveal">&#8220;We've never made contact with international cells.&#8221;</p>
+<p class="reveal">&#8220;I have,&#8221; she said. &#8220;Once. Two years ago. I didn't know if I trusted them then. I know now that we don't have the option of deciding who we trust.&#8221; She set the document down. &#8220;The timeline on this. Fourteen months at the accelerated rate. That's not enough time to build what we'd need from scratch. It's enough time to connect what already exists.&#8221;</p>
+<p class="reveal">Callum looked at her. &#8220;What do you need from me?&#8221;</p>
+<p class="reveal">&#8220;I need you to understand what you found,&#8221; she said. &#8220;That document is not just a timeline. Look at the third page again. The facility coordinates.&#8221;</p>
+<p class="reveal">He turned to the third page. He had read it twice the night before but he looked again with the specific attention Ash was directing him toward. The orbital infrastructure coordinates. The launch sites. And beneath them, in the same clean clinical language as everything else in ORDEN documentation: the location of the primary control facility. The place from which the cleansing protocol would be initiated. The place where the decision would be made and the command would be sent.</p>
+<p class="reveal">&#8220;If we can reach that facility,&#8221; Ash said.</p>
+<p class="reveal">&#8220;We can stop the protocol before it launches,&#8221; Callum said.</p>
+<p class="reveal">&#8220;We can try,&#8221; she said. &#8220;That's different from can. But it's the only option that addresses the problem at its source rather than fighting symptoms.&#8221;</p>
+<p class="reveal">He looked at the coordinates. He looked at the distance between where they were and what those coordinates represented. He thought about what it would take. He thought about Elena. About Maya at the community tap on a normal morning that had not been a normal morning.</p>
+<p class="reveal">&#8220;Then we build what we need to reach it,&#8221; he said. &#8220;Starting now.&#8221;</p>
+</section>
+
+<!-- ACT 2 CH 7 -->
+<div class="chapter-divider reveal" data-ch="ch7" id="ch7">
+  <div class="chapter-label">Act Two &mdash; Chapter Seven</div>
+  <div class="chapter-title">Assembly</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch7">
+<p class="reveal">It took eight months to build what they needed. Not because the cells were unwilling &mdash; the ORDEN document circulated through the Santos network with a speed that suggested people had been waiting for exactly this kind of confirmation, that the rumors and the fragments and the years of fighting symptoms had generated a readiness that needed only a direction. Within six weeks of Callum and Ash sending the document through their combined networks, they had responses from thirty-one cells across four regions. Within three months the number had reached sixty-four. Within five months, including the international cells Ash had contacted two years ago and the coastal networks that had been operating in isolation since the 2052 purges, the number was somewhere above a hundred and the concept of a number had become less useful than the concept of a force.</p>
+<p class="reveal">Callum did not use the word army. He was careful about this. An army implied a structure of command and a clarity of objective that would fracture the moment anyone looked at it too closely, because what they had was not an army &mdash; it was a collection of people with incompatible backgrounds and conflicting priorities who were united by the specific shared conviction that the thing on the ORDEN timeline needed to be stopped. That was enough. It was enough to work with. It was enough to move.</p>
+<p class="reveal">He and Ash divided the operational planning in the way that their respective competencies suggested: she built the logistics and the communication architecture, the supply lines and the relay systems and the coordination protocols that would allow a hundred-plus cells operating across multiple sectors to behave coherently without centralized command. He planned the actual movement. The routes. The phases. The sequence of operations that would get enough of them to the primary control facility within the window the ORDEN timeline described.</p>
+<p class="reveal">Priest ran the combat preparation. He was blunt about what was coming: this would not be like hitting a convoy. This would be sustained engagement against military-grade autonomous systems and whatever private security TRIAS Corp maintained at its most sensitive facilities. He prepared them accordingly, with the ruthless pragmatism of someone who had spent three decades in environments where optimism was a liability. He told them what the robots could do. He told them what the mutations in the dead zones between them and their objective could do. He told them what a sustained multi-sector assault would cost in terms of people and material and what they needed to accept about that cost before they committed to it.</p>
+<p class="reveal">Nobody withdrew after Priest's briefings. This surprised him slightly. He mentioned this to Callum. Callum said: they already know the cost. They're not here because they think it's survivable. They're here because the alternative is worse.</p>
+<p class="reveal">Priest had considered this for a moment and then said: that's either the best or the worst thing I've ever heard about an operation I'm part of. Callum had said: probably both.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">He found the photograph in his jacket pocket one night in the sixth month, during a planning session that had gone past midnight into the kind of exhausted clarity where the mind stopped defending itself against what it actually thought.</p>
+<p class="reveal">Maya at four years old, sitting on a step outside their building, looking at something off-camera with the specific concentration she brought to everything that interested her. He did not know what she had been looking at. He had taken the photograph on his phone without her noticing, the way parents took photographs of their children being themselves, and had printed it because Elena had always said printed photographs were different from phone photographs in some quality she could not articulate but felt strongly about.</p>
+<p class="reveal">He looked at it for a long time. He thought about Director Ashford. About the word calibration in the ORDEN documents. About the specific clinical confidence with which an organization could describe the deaths of thirty thousand people as a study and the deaths of Elena and Maya and everyone in their sector as a protocol test and go on to the next item on the agenda.</p>
+<p class="reveal">He put the photograph back in his pocket. He went back to the maps. He had not started this for humanity. He had started it for forty meters of road and a door that was slightly open. But somewhere in the eight months of building something larger than himself he had understood that what Elena would have wanted &mdash; what Maya, growing to whatever she might have grown to, would have needed &mdash; was not revenge. Revenge was for people who still had something left to protect. What they had both been was decent. And the world that ORDEN was planning had no room for decent.</p>
+<p class="reveal">He went back to the maps. He was going to stop the protocol. He was going to find Ashford. Both of those things were true and he was clear-eyed about the order in which they mattered.</p>
+</section>
+
+<!-- ACT 2 CH 8 -->
+<div class="chapter-divider reveal" data-ch="ch8" id="ch8">
+  <div class="chapter-label">Act Two &mdash; Chapter Eight</div>
+  <div class="chapter-title">First Contact With The Machines</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch8">
+<p class="reveal">The first time Callum saw a TRIAS Corp combat unit in full operational mode rather than patrol mode, he understood immediately why Priest had been so precise in his briefings about what they were dealing with.</p>
+<p class="reveal">The unit was designated a Sector Control Platform in TRIAS Corp documentation. At street level it looked like nothing that had been designed to look like anything. Not humanoid. Not animal. A functional object. Approximately two meters at its tallest point in its standard configuration, armored in a way that Callum's engineering background told him was impact-distributed rather than impact-resistant &mdash; designed to absorb and redirect rather than simply withstand, which was a significantly more sophisticated approach. It moved with a quality that was the opposite of human movement: not smooth, not fluid, but economical &mdash; every motion precisely what was required and nothing additional, no adjustment for balance or comfort or the unconscious compensation of a biological system maintaining itself.</p>
+<p class="reveal">It had found their advance team through acoustic detection at two hundred meters in a dead zone that should have masked their approach. Priest had predicted this possibility and prepared a contingency. The contingency worked but cost them Cole.</p>
+<p class="reveal">Callum reached Cole in time to know that Cole was not going to survive the next few minutes and was coherent enough to know it too. Cole was twenty-six years old and had joined them thirteen months ago from a cell that had been eliminated. He had the particular humor of young people in bad situations &mdash; not denial, not bravado, just the ability to find something worth a half-smile even when the frame of reference was very narrow. He had that expression now, the half-smile, looking at Callum with the clarity of someone who had made peace with a thing before being asked to.</p>
+<p class="reveal">&#8220;The gap in sector nine,&#8221; Cole said. &#8220;The one I mapped last month. Lena has the coordinates.&#8221;</p>
+<p class="reveal">&#8220;I know,&#8221; Callum said.</p>
+<p class="reveal">&#8220;Use it for the eastern approach,&#8221; Cole said. &#8220;Not the direct. The eastern.&#8221;</p>
+<p class="reveal">&#8220;I know,&#8221; Callum said again. He held Cole's shoulder and looked at his face and did not look away because looking away was the thing you did when you were protecting yourself and he had decided years ago that self-protection was not something he owed himself.</p>
+<p class="reveal">Cole died with the half-smile still in the general vicinity of his expression. That was the most anyone could ask of the moment, Callum thought. That it arrived without stealing the last thing you had.</p>
+<p class="reveal">He stood up. He noted the combat unit's approach pattern. He noted what the contingency had revealed about the unit's response latency and decision-making hierarchy when faced with multiple simultaneous stimuli. He filed these things in the operational part of his mind and put the other part somewhere it would not interfere with the next six hours and moved.</p>
+</section>
+
+<!-- ACT 2 CH 9 -->
+<div class="chapter-divider reveal" data-ch="ch9" id="ch9">
+  <div class="chapter-label">Act Two &mdash; Chapter Nine</div>
+  <div class="chapter-title">What The Mutations Know</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch9">
+<p class="reveal">The dead zones between sectors were mutation territory by default and robot patrol territory by design, which meant that the most dangerous path between any two points in 2054 was also the most direct one. The resistance cells had learned to move through dead zones by a method that had developed independently across multiple groups and which Priest called the same thing everyone else called it: threading.</p>
+<p class="reveal">Threading was the practice of moving through mutation-active environments by reading the mutations' behavioral patterns and navigating the spaces between them. It required a quality of attention that was difficult to train and impossible to fake &mdash; not courage, not tactical skill, but a specific kind of presence in the immediate environment that allowed you to receive information about what the space around you was doing before you processed it consciously. The people who were good at threading tended to be people who had spent significant time in high-threat environments and had survived by developing sensory processing that most people kept below the threshold of conscious awareness.</p>
+<p class="reveal">Callum had become good at threading in the months after Elena and Maya. Not deliberately. He had simply spent a great deal of time in dead zones because dead zones were where he went when the alternative was being somewhere that reminded him of before, and the extended exposure had taught him things about mutation behavior that he had not set out to learn.</p>
+<p class="reveal">The mutations were not, in the way that TRIAS Corp's documentation described them, weapons systems in the conventional sense. They were biological outcomes &mdash; people who had survived a process that was designed to change them and had changed in ways that were not entirely predictable. They operated on drives that were not entirely different from human drives: territory, sustenance, threat-response. The horror of them was not their alienness but their familiarity &mdash; the fact that underneath the biological alteration, in the architecture of their behavior, you could still read the human logic they had been built from.</p>
+<p class="reveal">In the dead zone between Sector 9 and the outer perimeter of the TRIAS Corp controlled region, Callum threaded through a territory held by what the local cells called a collective &mdash; a group of mutation variants that had developed a rudimentary cooperative behavior, which the TRIAS Corp documentation noted with clinical interest as an unexpected Phase Five emergent property. They moved through it in single file, not slowly, not fast, at the specific pace that Callum had learned did not register as threat or prey in the collective's pattern recognition. Halfway through, Sable had to stop because she had stepped wrong and her ankle had responded badly and the pain was registering on her face in a way that was visible even in the dead zone's particular quality of darkness.</p>
+<p class="reveal">He took her weight without being asked. They finished the thread at the same pace. The collective did not respond. On the other side Sable said, quietly: &#8220;How did you know that pace?&#8221; And he said: &#8220;I spent a lot of time in places like this.&#8221; And she said: &#8220;Before us?&#8221; And he said: &#8220;Yes.&#8221; And she did not ask what for because she was Sable and she understood that some answers were not information and were not silence but were the specific territory between them where people who had lost things lived.</p>
+</section>
+
+<!-- ACT 2 CH 10 -->
+<div class="chapter-divider reveal" data-ch="ch10" id="ch10">
+  <div class="chapter-label">Act Two &mdash; Chapter Ten</div>
+  <div class="chapter-title">The Broadcast</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch10">
+<p class="reveal">Mira Santos had died in 2052.</p>
+<p class="reveal">Callum learned this from Ash, who had learned it through the Santos network's own internal communications, which maintained a record of the broadcast and its origins as a kind of institutional memory. Santos had been killed during a TRIAS Corp operation targeting individuals associated with the 2048 broadcast &mdash; a systematic effort to eliminate the sources before the broadcast's implications fully propagated through resistant networks. They had gotten to Santos fourteen months after the broadcast. They had not gotten to Elias Vega, whose current location was unknown but whose name appeared periodically in network intelligence as active and moving.</p>
+<p class="reveal">Callum thought about this for a night. About a woman who had walked into a dead city on an unofficial operation because corrupt officials had sent her, and had come out with the truth and sent it to seventeen frequencies, and had been killed for it fourteen months later. About what she had started with that broadcast and what it had cost her personally versus what it had generated in the years after.</p>
+<p class="reveal">He did not have a framework for that accounting. He was not sure a framework existed. He knew that the operation he was building had its roots in that broadcast, that every cell that had organized around it was indirectly connected to a woman who had been in the wrong city for the wrong reasons and had chosen to do the right thing with what she found there. He knew that she had not lived to see any of it. He knew that Elena and Maya had not lived to see any of it either, and that they had not chosen anything at all &mdash; they had simply been at a water tap on a morning when being at a water tap was what the protocol required for its data.</p>
+<p class="reveal">The difference between Santos and his family was the difference between the world's cruelty and the world's indifference. Both were real. He had spent three years understanding that the appropriate response to both was the same.</p>
+<p class="reveal">He transmitted a consolidated intelligence brief to all connected cells at 0600. He included the ORDEN timeline. He included the facility coordinates. He included the date. He did not include an assessment of probability of success because probability of success was not the relevant metric and everyone who received it already knew that.</p>
+<p class="reveal">He received one hundred and twelve confirmations within four hours. Three cells did not respond. He marked them as compromised and adjusted the routes accordingly.</p>
+</section>
+
+<!-- ACT 2 CH 11 -->
+<div class="chapter-divider reveal" data-ch="ch11" id="ch11">
+  <div class="chapter-label">Act Two &mdash; Chapter Eleven</div>
+  <div class="chapter-title">The Cost</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch11">
+<p class="reveal">They lost Jax in a sector breach six weeks before the operation. A robot patrol route that had updated since Tomas's last mapping, a gap that had closed, a response time that was faster than the model predicted. Jax had been covering the withdrawal of a supply run and had made the calculation that everyone in the group understood as a calculation even though nobody wanted to understand it that way. He had stayed back. He had bought them the time. He had known he was buying it and had done it with the specific absence of drama that characterized people who had decided in advance that this was a thing they were willing to do.</p>
+<p class="reveal">They did not have a ceremony because ceremonies required time and time was the one resource they were most actively running out of. Duro built a small marker in the facility's interior wall &mdash; not elaborate, just Jax's name and the date, pressed into the concrete with a tool before it set. Callum watched him do it. He thought about all the markers that were not in walls because there had been no one to make them. About thirty thousand people in a city whose name had been suppressed for thirty years.</p>
+<p class="reveal">He thought about Maya's school. About whether there was a wall somewhere with her name in it or whether there was nothing, just the protocol's data and the absence where she had been.</p>
+<p class="reveal">&#8220;You're going to get through this,&#8221; Sable said. She had come to stand beside him while Duro was still working. She said it the way she said things that she had decided were true and did not require the diplomatic softening that false comfort required.</p>
+<p class="reveal">&#8220;I know,&#8221; he said.</p>
+<p class="reveal">&#8220;I mean after. You're going to have to decide what after looks like.&#8221;</p>
+<p class="reveal">He looked at her. &#8220;Ash has plans for the reconstruction. The network structure could function as&mdash;&#8221;</p>
+<p class="reveal">&#8220;That's not what I mean,&#8221; she said. &#8220;I mean you specifically. Callum Reid specifically. What do you do with yourself when this is done.&#8221;</p>
+<p class="reveal">He did not have an answer to that. He had not thought past the operation in any terms that involved himself rather than the objective. He was aware that this was a thing worth noting. He noted it and put it with the other things he would address when the timeline permitted.</p>
+<p class="reveal">&#8220;I'll figure it out,&#8221; he said.</p>
+<p class="reveal">Sable looked at him for a moment with the expression she wore when she had assessed something and decided that challenging it further was not going to change the structural reality. Then she went back to work. He went back to the maps.</p>
+</section>
+
+<!-- ACT 2 CH 12 -->
+<div class="chapter-divider reveal" data-ch="ch12" id="ch12">
+  <div class="chapter-label">Act Two &mdash; Chapter Twelve</div>
+  <div class="chapter-title">The Facility</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch12">
+<p class="reveal">The primary control facility was in a region that TRIAS Corp's public maps did not acknowledge and that the resistance's collective intelligence had been assembling from fragments for two years. It sat in a location that had been designated as environmentally compromised following a 2050 industrial incident that the ORDEN documents described as a deliberate contamination event conducted to create a natural exclusion zone around the facility's outer perimeter. The contamination had cleared in 2052, replaced by military-grade perimeter systems that were considerably more reliable than environmental hazard.</p>
+<p class="reveal">The facility itself was not large by the standards of what it controlled. That was the architectural principle that Callum recognized from the ORDEN documents and that Ash confirmed from her intelligence network: the actual hardware for the orbital cleansing protocol was already in orbit. What the ground facility controlled was the command architecture &mdash; the authentication systems, the launch authorization protocols, the encrypted command sequences that the orbital hardware was waiting to receive. You did not need a large building to end the world. You needed the right room with the right systems and the right person with the authorization codes.</p>
+<p class="reveal">Director Ashford had authorization codes. This was confirmed by three independent intelligence sources and by the ORDEN document's own organizational chart, which listed Ashford as primary command authority for the cleansing protocol. A redundancy system existed &mdash; two backup authorization pathways &mdash; but those pathways required physical presence at separate facilities in regions that the resistance's intelligence suggested were significantly less fortified than the primary site.</p>
+<p class="reveal">The plan was not simple. It was the least complex version of a problem that admitted no simple solutions. Ash's network would create simultaneous engagement across six secondary TRIAS Corp facilities in three regions, pulling attention and response capacity away from the primary site. Two of the international cells would move against the backup authorization facilities. Callum's group, now expanded to include Reyes and four members of the northern network's best-trained combat element, would enter the primary facility through an access route that Tomas had identified as exploitable based on the same infrastructure gap logic he had applied to patrol routes.</p>
+<p class="reveal">The objective at the primary facility was twofold: disable the command architecture permanently, and find Ashford.</p>
+<p class="reveal">Callum had been precise with himself about what finding Ashford meant. Not capture. Not testimony. Not accountability through whatever institutional mechanisms might theoretically survive what was coming. He had been precise with himself about this for two years and he was clear. Finding Ashford meant the end of the specific chain of decisions that had put Elena at a water tap on a calibration morning.</p>
+<p class="reveal">He had told Priest this, directly, in one of the nights when the facility was quiet and the planning was done and there was nothing left to do but sit with what you were about to do. Priest had listened and had said: I know. And then: when you get there, be fast. Don't make it meaningful. Meaningful takes time and time is what you won't have.</p>
+<p class="reveal">Callum had said: I know. And Priest had said: I know you know. I'm saying it anyway. Callum had said: alright. And that had been the end of it.</p>
+</section>
+
+<!-- ACT 3 CH 13 -->
+<div class="chapter-divider reveal" data-ch="ch13" id="ch13">
+  <div class="chapter-label">Act Three &mdash; Chapter Thirteen</div>
+  <div class="chapter-title">The Push</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch13">
+<p class="reveal">The operation began at 0400 on a morning that was indistinguishable from every other morning in a world that had stopped distinguishing between its mornings. Across six sectors simultaneously, resistance cells hit TRIAS Corp secondary facilities with everything they had built over eight months. The engagements were loud and deliberately conspicuous &mdash; the objective was not tactical success at those locations but the generation of a response footprint that pulled TRIAS Corp's attention and resource deployment away from the primary facility in the two-hour window the plan required.</p>
+<p class="reveal">Callum's group moved in the opposite direction from the noise. Eleven people. Everything they needed and nothing extra. Through Tomas's route and into the exclusion zone's dead ground and toward the facility's outer perimeter in the specific quality of silence that a group of people maintained when they understood that the silence was not tactical preference but structural requirement.</p>
+<p class="reveal">The outer perimeter was harder than the intelligence had suggested. Not impossible &mdash; Tomas's infrastructure gap held, the access route was where he had mapped it &mdash; but the response time of the internal systems was faster than the model, which meant the window was shorter, which meant that Reyes and two of the northern network's fighters held the outer position for longer than planned and were still holding it when Callum's group reached the interior.</p>
+<p class="reveal">He did not look back. He had told everyone before they began: when you pass a threshold, you are committed to what is ahead of it. Looking back at what you are committed to instead of at what is ahead of you is how you fail at both. He did not look back. He moved forward.</p>
+<p class="reveal">The interior of the facility was the cleanest space Callum had been in since 2051. Controlled temperature. Consistent lighting. The quality of an environment maintained with meticulous attention because the people who maintained it understood that what it contained was important enough to justify meticulous attention. He found this more disturbing than the dead zones. The dead zones were what happened when people stopped caring. This was what happened when the wrong people cared very much.</p>
+<p class="reveal">The combat units inside were different from the patrol units he had encountered in the sectors. More precise. Faster decision latency. He lost Vera to the second one they engaged and he noted this with the part of his mind that noted things and kept moving with the part that moved.</p>
+</section>
+
+<!-- ACT 3 CH 14 -->
+<div class="chapter-divider reveal" data-ch="ch14" id="ch14">
+  <div class="chapter-label">Act Three &mdash; Chapter Fourteen</div>
+  <div class="chapter-title">The Command Room</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch14">
+<p class="reveal">The command architecture was in a room that looked exactly like Callum had imagined it would look and nothing like he had imagined it would feel. The screens. The hardware. The clean surfaces and precise organization of a space where important things happened with the same absence of drama as administrative work. The authorization terminals running their standby cycles. The evidence, everywhere, of twenty-two years of building toward a single moment.</p>
+<p class="reveal">Lena and Tomas went to the hardware directly. They had trained for exactly this &mdash; Ash's network had provided specifications from a TRIAS Corp engineer who had defected eighteen months ago and who had spent three months teaching Lena and Tomas everything he knew about the command architecture's physical vulnerabilities. They moved through it with the focused speed of people executing a task they had rehearsed until it was motor memory.</p>
+<p class="reveal">Callum covered the room. Priest covered the door. Sable was behind them both, managing Duro's shoulder wound from a corridor engagement that had gone close.</p>
+<p class="reveal">&#8220;Twelve minutes,&#8221; Lena said without looking up. &#8220;To make it unrecoverable. Ten if nothing surprises me.&#8221;</p>
+<p class="reveal">&#8220;Nothing will surprise you,&#8221; Tomas said. He said it with the flat certainty of someone stating a fact about load distribution.</p>
+<p class="reveal">Callum moved to the terminal nearest the room's secondary door. He looked at the screen. Running standby. Waiting. The patience of a system that had been built to wait for exactly as long as it needed to wait and no longer. He thought about the date on the ORDEN document. About the fourteen months that had become four months that had become this morning. About how the world had been designed to end from a room that looked like this.</p>
+<p class="reveal">The secondary door opened.</p>
+<p class="reveal">Director Ashford was not what Callum had spent two years imagining. He was not a villain in any register that Callum's mind had prepared for. He was sixty-two years old and he was trim and he wore a facility security badge clipped to his jacket pocket and he looked at Callum with the specific lack of alarm of a man who had been told that something was happening and had decided to come and see it himself rather than rely on reports.</p>
+<p class="reveal">&#8220;Mr. Reid,&#8221; Ashford said. He said it the way you said the name of someone you had been briefed on. Not familiar. Just accurate.</p>
+<p class="reveal">Callum said nothing.</p>
+<p class="reveal">&#8220;I know what you're here for,&#8221; Ashford said. &#8220;Both of the things you're here for.&#8221;</p>
+</section>
+
+<!-- ACT 3 CH 15 -->
+<div class="chapter-divider reveal" data-ch="ch15" id="ch15">
+  <div class="chapter-label">Act Three &mdash; Chapter Fifteen</div>
+  <div class="chapter-title">Ashford Speaks</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch15">
+<p class="reveal">Ashford did not try to stop what Lena and Tomas were doing. He looked at it briefly, assessed it, and then looked back at Callum with the expression of a man who had run the calculation and arrived at an acceptance that had nothing to do with defeat.</p>
+<p class="reveal">&#8220;You'll disable the primary authorization pathway,&#8221; he said. &#8220;Possibly the secondary. The tertiary is at a location your intelligence doesn't have, which I mention not as a threat but as information. You should know the complete picture.&#8221;</p>
+<p class="reveal">&#8220;Where?&#8221; Callum said.</p>
+<p class="reveal">Ashford looked at him steadily. &#8220;That's not a trade I'm making. I'm telling you the picture is more complete than you know. What you do with that is your business.&#8221;</p>
+<p class="reveal">Priest had moved into the room behind Callum. Ashford glanced at him and then back to Callum, recognizing correctly that the conversation was with Callum.</p>
+<p class="reveal">&#8220;Your family,&#8221; Ashford said. &#8220;The Sector 12 dispersal protocol. 2051.&#8221;</p>
+<p class="reveal">Callum said nothing. The room was very quiet except for Lena working.</p>
+<p class="reveal">&#8220;That protocol tested the dispersal efficiency of a mutation variant in a civilian water supply under standard conditions,&#8221; Ashford said. &#8220;Forty-three sectors. Your sector was one of them. The demographic profile and the infrastructure age made it a suitable test environment. The data collected from that test informed the calibration of the Phase Five deployment. Approximately eighteen thousand people died in the forty-three test sectors. The data collected from their deaths will make the Phase Five deployment eighty-three percent more efficient.&#8221;</p>
+<p class="reveal">He said it the way a report said it. Factually. With the specific absence of cruelty that was worse than cruelty because it indicated that cruelty was not even the relevant category. What had happened to Elena and Maya was not something Ashford had done to them. It was something that had happened to them in the course of something Ashford was building. The distinction mattered to him. It was the difference between a human failing and an engineering decision.</p>
+<p class="reveal">&#8220;Eighty-three percent more efficient at what?&#8221; Callum said. His voice was completely level. He had been carrying this conversation in rehearsal for two years and the rehearsal had always sounded like this &mdash; level, present, not performing the anger that was there but not using it as anything except fuel.</p>
+<p class="reveal">&#8220;At clearing the remaining population,&#8221; Ashford said. &#8220;At completing the replacement. The world that replaces this one will be better managed. The people who inherit it will have been selected for resilience and capability. The process of getting there is&mdash;&#8221;</p>
+<p class="reveal">&#8220;The process of getting there is my wife at a water tap,&#8221; Callum said.</p>
+<p class="reveal">Ashford looked at him. For the first time something moved in his expression &mdash; not regret, not guilt, but the specific discomfort of a man who had organized his thinking around the aggregate and was being asked to hold a single instance of it. &#8220;Yes,&#8221; he said. &#8220;Among many others.&#8221;</p>
+<p class="reveal">&#8220;Among many others,&#8221; Callum said. &#8220;Right.&#8221;</p>
+<p class="reveal">Lena said: &#8220;Done. Primary and secondary are unrecoverable. You have whatever time it takes them to reach the tertiary.&#8221;</p>
+<p class="reveal">Callum looked at Ashford.</p>
+<p class="reveal">Ashford looked back at him with the equanimity of a man who had known this was a possible end of the project and had decided that the project was worth it regardless. That was the thing Callum had understood from the documents and confirmed in the room: Ashford was not afraid. He had made his calculation and it had satisfied him and whatever came next was simply what came next.</p>
+<p class="reveal">Priest had said: be fast. Don't make it meaningful.</p>
+<p class="reveal">Callum was fast. He was precise. He did not make it meaningful. He made it finished.</p>
+<p class="reveal">He stood in the command room of the facility that had been designed to end the world and looked at what he had done and felt nothing that he had expected to feel. Not satisfaction. Not relief. Not the specific release that two years of building toward a moment was supposed to produce when the moment arrived. He felt the weight of forty meters of road and a door that had been slightly open and the persistent, intractable fact of a Tuesday morning that no amount of anything would un-happen.</p>
+<p class="reveal">&#8220;Let's move,&#8221; he said.</p>
+</section>
+
+<!-- ACT 3 CH 16 -->
+<div class="chapter-divider reveal" data-ch="ch16" id="ch16">
+  <div class="chapter-label">Act Three &mdash; Chapter Sixteen</div>
+  <div class="chapter-title">Apparent Victory</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch16">
+<p class="reveal">Over the following six weeks the resistance networks achieved more than any of them had allowed themselves to plan for in the period before the operation, because planning for success had felt like a form of presumption they could not afford. The secondary TRIAS Corp facilities were largely destroyed or disabled. The backup authorization pathway at the first backup facility was eliminated by the international cells. Robot combat units in sectors across three regions lost their coordination architecture when the primary facility's command systems went unrecoverable, reverting to local autonomous operation that was considerably more manageable than networked response. The mutation activity in several dead zones decreased noticeably &mdash; Ash's analysts theorized, and the evidence supported, that the ambient deployment protocols that had been maintaining mutation population density in those zones were running off systems connected to the primary facility's coordination network.</p>
+<p class="reveal">Humanity &mdash; what was left of it, in the cells and the unregistered populations and the underground networks that had been existing in the spaces between TRIAS Corp's map &mdash; looked at what had happened and arrived at a word for it that Callum found difficult to use without qualification. Victory. They called it victory. He understood why and he did not argue with it because argument required a better word and he did not have one. Something had changed. The system that had been ending the world had been significantly disrupted. People had fought it and damaged it and that was something real even if it was not everything.</p>
+<p class="reveal">Ash had begun what she called the reconstruction phase &mdash; the work of converting resistance cells into something that could function as civic infrastructure in the territories that no longer had active TRIAS Corp presence. She was systematic and unsentimental about it and it was, Callum thought, the most genuinely difficult thing he had seen anyone do: rebuilding the idea of organized society in communities that had spent years understanding organized society as the thing that had tried to kill them.</p>
+<p class="reveal">He helped where he was useful. His civil engineering background, dormant for three years, turned out to be relevant in ways he had not anticipated. The dead zones were full of structures that could be made livable again if someone knew how to read structural damage and understood which collapses were final and which were recoverable. He spent two weeks in a former residential sector doing exactly this &mdash; walking through collapsed buildings with his hands on the walls the way he had done for twenty years and telling people what could be saved and what needed to come down and what the difference was between damage that was cosmetic and damage that was going to kill you eventually if you ignored it.</p>
+<p class="reveal">It was the most normal thing he had done in three years. He did not know what to do with that.</p>
+<div class="scene-break reveal">&mdash; &#9670; &mdash;</div>
+<p class="reveal">He was alone on a roof when Ash found him. Six weeks after the operation. The sun was going down in the west in a sky that was clearer than it had been two years ago, the atmospheric contamination levels having dropped noticeably since the TRIAS Corp industrial systems lost their coordination network. It was not a beautiful sunset in any specific quality. It was just the sun going down in a sky that was slightly less terrible than it had been recently. He was looking at it the way he looked at things when he was not performing looking at things for anyone.</p>
+<p class="reveal">&#8220;Tomas found the tertiary,&#8221; Ash said. She sat down beside him without preamble.</p>
+<p class="reveal">He turned to look at her. &#8220;Where?&#8221;</p>
+<p class="reveal">&#8220;Coastal facility. Three hundred kilometers east. He's been tracking the signals for four weeks.&#8221;</p>
+<p class="reveal">&#8220;The authorization pathway.&#8221;</p>
+<p class="reveal">&#8220;Still active,&#8221; she said. &#8220;The cleansing protocol hasn't been abandoned. It's been transferred to the tertiary authorization point. The timeline has shifted &mdash; the disruption of the primary facility bought time but it didn't stop the process. ORDEN adapted.&#8221;</p>
+<p class="reveal">He looked back at the slightly-less-terrible sky. He thought about Ashford's last words: the picture is more complete than you know.</p>
+<p class="reveal">&#8220;How long?&#8221; he asked.</p>
+<p class="reveal">&#8220;Tomas says four months. Possibly three.&#8221;</p>
+<p class="reveal">He nodded. He felt the weight of it settle back onto him in the specific way that weight settled when you had allowed yourself to put it down for a moment and had not actually been rid of it, had only been resting from it, and it had simply been waiting for you to pick it back up.</p>
+<p class="reveal">&#8220;Then we have work to do,&#8221; he said. The same words Priest had used. The words you used when the alternative was not usable.</p>
+<p class="reveal">He stood up. He looked at the sky one more time. He went back to work.</p>
+</section>
+
+<!-- ACT 3 CH 17 -->
+<div class="chapter-divider reveal" data-ch="ch17" id="ch17">
+  <div class="chapter-label">Act Three &mdash; Chapter Seventeen</div>
+  <div class="chapter-title">The Orbital</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch17">
+<p class="reveal">The coastal facility was on a cliff above what had been a functioning port before the collapse and was now a ruin of salt-corroded steel and cracked concrete at the water's edge, a monument to the speed with which the things people had built for permanence became temporary when the systems maintaining them stopped caring. The facility itself was built into the cliff face &mdash; not visible from the sea, not visible from any approach angle that didn't require intimate knowledge of the terrain. Ashford had told him the picture was more complete than he knew. He had been right. The tertiary was not in the intelligence network's records at all. It was in Tomas's pattern analysis of encrypted signal traffic, assembled from six weeks of patient observation by someone who understood that systems left traces even when they were designed not to.</p>
+<p class="reveal">They went in with seven people. Him, Tomas, Sable, Duro with his shoulder still functional, Priest, Reyes, and a woman from the international cell named Okafor who had the specific quality of someone who had done this in more environments than any of them and had no interest in discussing it.</p>
+<p class="reveal">The operation took four hours. It was harder than the primary facility and Callum lost Priest in the second hour to a defense system that none of them had predicted and that Priest himself had not predicted and that he had died on in the specific way that Priest had lived everything &mdash; doing exactly what the situation required, with full knowledge of the cost, without drama.</p>
+<p class="reveal">Callum held the loss the way he had learned to hold losses: present, acknowledged, not processed yet, placed carefully with the other things that required processing and would receive it when the situation permitted. He moved forward. He kept moving forward. The forward motion had become the thing that organized everything else.</p>
+<p class="reveal">The command hardware at the tertiary was different from the primary &mdash; smaller, more portable, the architecture of something designed to be a backup rather than a primary, less elegant, more functional in the way that things built for contingency were functional rather than designed. Lena worked on it with the same focused attention she brought to everything broken. Tomas covered the approach routes. Callum held the room.</p>
+<p class="reveal">&#8220;This will do it,&#8221; Lena said. &#8220;If the primary is already unrecoverable and we take this one, the authorization pathway is broken. The orbital hardware has no command source.&#8221;</p>
+<p class="reveal">&#8220;Are you certain?&#8221; Callum asked.</p>
+<p class="reveal">She looked at him. &#8220;I'm certain of the architecture. I'm not certain there isn't a fourth pathway that nobody knows about.&#8221; A pause. &#8220;I'm never certain of that.&#8221;</p>
+<p class="reveal">&#8220;Do it,&#8221; he said.</p>
+<p class="reveal">She did it. It took nine minutes. When it was done the room's screens went dark and the systems cycled down and the facility became a room in a cliff above a ruined port with seven people in it who were still alive and who had done everything that could be done from their position with the information they had.</p>
+<p class="reveal">Whether it was enough, they would not know until they did not know they were dead.</p>
+</section>
+
+<!-- ACT 3 CH 18 - ENDING -->
+<div class="chapter-divider reveal" data-ch="ch18" id="ch18">
+  <div class="chapter-label">Act Three &mdash; Chapter Eighteen</div>
+  <div class="chapter-title">What Survived</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="ch18">
+<p class="reveal">For three months humanity believed it had won.</p>
+<p class="reveal">The robot networks in the major sectors continued to degrade without coordination architecture. The mutation activity in the dead zones began &mdash; slowly, unevenly, without pattern &mdash; to shift from active predation toward something that the analysts called territorial stabilization, which was a clinical way of saying that the things that had been people were finding equilibrium with the environments they had been made for rather than being driven against human populations by the deployment protocols TRIAS Corp had been running. The resistance networks converted into the reconstruction networks Ash had designed them for. People began, in small specific local ways, to build things again.</p>
+<p class="reveal">Callum built things. He rebuilt, specifically. He spent three months doing what he had done for twenty years before the world decided he was a different kind of useful &mdash; looking at damaged structures, reading their failure modes, understanding what could be made sound again and what needed to come down before it came down on people. He worked with a woman named Okafor who turned out to have a background in civil engineering that she had been using in a different capacity for the last four years. They did not talk much. They worked well together in the specific way that people worked well together when they had a shared professional language and a shared understanding of what competent work looked like and neither of them needed to explain themselves to the other.</p>
+<p class="reveal">He thought about Sable's question. About after and what he would do with himself. He was forty-five years old and he had destroyed things for three years that he had spent twenty years building and he was not sure those two facts could be reconciled into a coherent self except by the work itself. The work was the reconciliation. He went back to it every morning and that was what he had.</p>
+<p class="reveal">Duro found him on a Thursday in the third month with an expression that Callum had learned to read as incoming information that Duro had been carrying for longer than was comfortable. They sat outside a building Callum had been assessing, in the thin autumn sun, and Duro told him what Lena had intercepted from an encrypted ORDEN frequency three days ago and had not yet shared with the network because she had not decided how to share it without causing the kind of panic that made the information itself less useful.</p>
+<p class="reveal">Callum listened. He listened to all of it. The third authorization pathway. The one that Ashford had told him existed. The one that was not in any intelligence network's records. The one that the ORDEN documents had not referenced because it was not part of the architecture anyone outside ORDEN's innermost structure had known about. The one that had been running its countdown quietly for the months that everyone had been rebuilding and believing.</p>
+<p class="reveal">He sat with it. The autumn sun moved. A team of reconstruction workers passed on the street below with salvaged materials and the specific purposeful energy of people who had decided that the future was worth putting material into. He watched them.</p>
+<p class="reveal">&#8220;How long?&#8221; he said.</p>
+<p class="reveal">&#8220;Lena says the signal timing puts it at weeks. Maybe less.&#8221;</p>
+<p class="reveal">He nodded. He looked at the building he had been assessing. Third floor, east corner, the load-bearing wall had been compromised by a collapse two years ago and had been partially shored up by the people who had moved in afterward, improvised, functional, holding. He had been going to recommend a proper repair. A real fix. Something that would hold for decades rather than months.</p>
+<p class="reveal">&#8220;Tell Lena to share it,&#8221; he said. &#8220;The network needs to know.&#8221;</p>
+<p class="reveal">&#8220;And then?&#8221;</p>
+<p class="reveal">He looked at the workers on the street. At the building. At the autumn sky above the ruined city that had been someone's home and might be again if the load-bearing wall held long enough.</p>
+<p class="reveal">&#8220;And then we do what we can,&#8221; he said. &#8220;With what we have. From where we are.&#8221;</p>
+<p class="reveal">The sun continued moving. The workers continued working. Somewhere above the thin autumn sky, beyond the atmospheric layer that had been poisoned and partially cleared and was being slowly reclaimed, the orbital hardware ran its patient countdown in the dark of space with the indifference of a system that had been built to complete its task and had been given everything it needed to do so except, possibly, the authorization.</p>
+<p class="reveal">Possibly.</p>
+<p class="reveal">That word was what they had left. Callum Reid stood up, picked up his assessment tools, and went back to the building with the compromised load-bearing wall. He was going to recommend the proper repair. The real fix. Something built for decades rather than months.</p>
+<p class="reveal">The world might need those decades. It might not. He was going to build as if it would.</p>
+</section>
+
+<!-- EPILOGUE -->
+<div class="chapter-divider reveal" data-ch="epilogue" id="epilogue">
+  <div class="chapter-label">Epilogue</div>
+  <div class="chapter-title">After</div>
+  <div class="chapter-ornament"><span>&#9670;</span></div>
+</div>
+<section class="novel-section" data-ch="epilogue">
+<p class="reveal">The orbital launch happened on a Tuesday.</p>
+<p class="reveal">Not a cleansing. Not the full protocol. One shuttle &mdash; the one that Lena's signal analysis had identified as anomalous three days before it launched, the one that had been in a launch configuration that did not match any of the protocol's known deployment patterns, the one that had gone up fast and clean on a clear night while every remaining resistance network on the ground watched their screens and understood simultaneously that what they were seeing was not the end of the world and was also not a good thing.</p>
+<p class="reveal">They did not know who was on it. They did not know where it was going. They knew that ORDEN had built escape infrastructure and that the infrastructure had been used and that the people who had decided the world was a failed project had removed themselves from it while leaving behind everything they had built to manage its failure.</p>
+<p class="reveal">The cleansing protocol did not fire. The orbital hardware ran its countdown and reached its authorization window and found nothing there &mdash; no signal, no command, no one left in any of the three authorization pathways with the clearance or the intention to send it. The countdown completed and the hardware went into standby and remained there, orbiting the earth with the patient indifference of a system waiting for an instruction that was not going to come.</p>
+<p class="reveal">Whether this was victory, Callum did not know. He had stopped needing it to have a word. The world was still here. It was damaged in ways that would take generations to repair and some ways that could not be repaired at all. The people who had damaged it were gone. The people who remained had the specific quality of people who had survived something they had not been designed to survive and had come out the other side knowing something about themselves that they could not have known otherwise.</p>
+<p class="reveal">He sat outside in the thin winter sun on a day three months after the shuttle launch and looked at a repaired building &mdash; the east corner, the load-bearing wall, the proper fix &mdash; and thought about Maya at four years old looking at something off-camera with full concentration. He thought about Elena's voice on the morning he had left for the overpass repair job, calling something from the kitchen that he had not fully processed at the time because he had been thinking about the job. He thought about what they would have made of what came after them. About whether either of them would have recognized him in the man who had spent three years doing what he had done.</p>
+<p class="reveal">He thought Elena would have recognized him. He thought she would have had something to say about it that was both true and not what he wanted to hear, which was how she had always said the truest things.</p>
+<p class="reveal">He thought Maya would have simply accepted it the way children accepted the facts of their parents, as given, as what the world was, and then gone back to whatever had been occupying her concentration before the conversation.</p>
+<p class="reveal">He held this for a while. The winter sun moved. The repaired building stood in it, load-bearing wall intact, doing what it had been built to do.</p>
+<p class="reveal">He went back to work.</p>
+</section>
+
+<!-- END MATTER -->
+<div class="end-matter reveal">
+  <p style="font-family:Oswald,sans-serif;font-size:22px;color:var(--accent);letter-spacing:4px;margin-bottom:20px;text-transform:uppercase">Sector Retaliate</p>
+  <p>S E C T O R &nbsp; R E T A L I A T E &nbsp; &mdash; &nbsp; 2 0 5 4</p>
+  <p style="margin-top:18px">A Novel by Axel Mile Escartin</p>
+  <p style="margin-top:6px">FAZZBUNNY Entertainment&#8482; &middot; All Rights Reserved &middot; 2026</p>
+  <div class="final-line">
+    He went back to work.<br>
+    The world &mdash; what remained of it &mdash;<br>
+    was worth the hours it would take.
+  </div>
+  <p style="margin-top:50px;font-family:Josefin Sans,sans-serif;font-size:9px;letter-spacing:5px;color:rgba(122,138,106,.22)">FAZZBUNNY ENTERTAINMENT &mdash; ORIGINAL STORY UNIVERSE</p>
+  <p style="margin-top:16px;font-family:Josefin Sans,sans-serif;font-size:9px;letter-spacing:4px;color:rgba(100,110,80,.18)">THE STORY CONTINUES IN &mdash; FABRICATE</p>
+</div>
+
+<script>
+// ══ COPY PROTECTION ════════════════════
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('copy',e=>e.preventDefault());
+document.addEventListener('cut',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>e.preventDefault());
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&['c','x','u','s','a','p'].includes(e.key.toLowerCase()))e.preventDefault();
+  if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c'].includes(e.key.toLowerCase())))e.preventDefault();
+});
+let _pt;
+document.addEventListener('touchstart',e=>{_pt=setTimeout(()=>e.preventDefault(),500);},{passive:false});
+document.addEventListener('touchend',()=>clearTimeout(_pt));
+document.addEventListener('touchmove',()=>clearTimeout(_pt));
+
+// ══ CANVAS SETUP ═══════════════════════
+const bgCv=document.getElementById('bg-canvas');
+const ffCv=document.getElementById('ff-canvas');
+const bgCtx=bgCv.getContext('2d');
+const ffCtx=ffCv.getContext('2d');
+const isMob=window.innerWidth<768;
+const DPR=Math.min(window.devicePixelRatio||1,2);
+let W=window.innerWidth,H=window.innerHeight;
+
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;
+  [bgCv,ffCv].forEach(cv=>{
+    cv.width=W*DPR;cv.height=H*DPR;
+    cv.style.width=W+'px';cv.style.height=H+'px';
+  });
+  bgCtx.scale(DPR,DPR);ffCtx.scale(DPR,DPR);
+  buildBubbles();
+}
+
+// ══ PROFILES ═══════════════════════════
+const P={
+  cover:   {r:8, g:10,b:18, n:isMob?4:7,mn:100,mx:220,sp:.12,ash:false},
+  prologue:{r:22,g:14,b:8,  n:isMob?4:7,mn:90, mx:200,sp:.10,ash:false},
+  ch1:     {r:12,g:16,b:24, n:isMob?4:7,mn:80, mx:180,sp:.14,ash:true},
+  ch2:     {r:10,g:14,b:22, n:isMob?4:8,mn:90, mx:200,sp:.11,ash:false},
+  ch3:     {r:14,g:18,b:28, n:isMob?4:7,mn:85, mx:190,sp:.12,ash:true},
+  ch4:     {r:20,g:22,b:30, n:isMob?4:7,mn:80, mx:180,sp:.11,ash:false},
+  ch5:     {r:10,g:14,b:22, n:isMob?4:7,mn:85, mx:190,sp:.13,ash:true},
+  ch6:     {r:12,g:16,b:24, n:isMob?4:7,mn:90, mx:200,sp:.11,ash:false},
+  ch7:     {r:28,g:22,b:10, n:isMob?4:7,mn:85, mx:195,sp:.10,ash:false},
+  ch8:     {r:35,g:15,b:5,  n:isMob?4:7,mn:75, mx:170,sp:.16,ash:true},
+  ch9:     {r:12,g:18,b:28, n:isMob?4:7,mn:90, mx:200,sp:.11,ash:false},
+  ch10:    {r:20,g:18,b:26, n:isMob?4:7,mn:85, mx:190,sp:.11,ash:false},
+  ch11:    {r:30,g:12,b:5,  n:isMob?4:7,mn:75, mx:170,sp:.14,ash:true},
+  ch12:    {r:14,g:18,b:28, n:isMob?4:7,mn:90, mx:200,sp:.11,ash:false},
+  ch13:    {r:38,g:16,b:5,  n:isMob?4:7,mn:70, mx:160,sp:.18,ash:true},
+  ch14:    {r:15,g:20,b:32, n:isMob?4:7,mn:85, mx:195,sp:.11,ash:false},
+  ch15:    {r:40,g:14,b:5,  n:isMob?4:7,mn:70, mx:155,sp:.18,ash:true},
+  ch16:    {r:14,g:20,b:14, n:isMob?4:7,mn:90, mx:200,sp:.10,ash:false},
+  ch17:    {r:20,g:16,b:28, n:isMob?4:7,mn:85, mx:195,sp:.12,ash:true},
+  ch18:    {r:10,g:14,b:22, n:isMob?4:7,mn:95, mx:215,sp:.09,ash:false},
+  epilogue:{r:18,g:20,b:10, n:isMob?4:7,mn:100,mx:220,sp:.08,ash:false},
+};
+
+let cur=Object.assign({},P.cover),tgt=Object.assign({},P.cover),mt=1.0;
+const MS=0.012;
+function setProfile(n){if(!P[n])return;tgt=Object.assign({},P[n]);mt=0;}
+
+// ══ BUBBLES ════════════════════════════
+let bubbles=[];
+function buildBubbles(){
+  bubbles=[];
+  for(let i=0;i<(cur.n||6);i++){
+    bubbles.push({
+      x:Math.random()*W,y:Math.random()*H,
+      r:cur.mn+Math.random()*(cur.mx-cur.mn),
+      vx:(Math.random()-.5)*cur.sp,
+      vy:(Math.random()-.5)*cur.sp*.55,
+      ph:Math.random()*Math.PI*2,
+      ps:.003+Math.random()*.004,
+    });
+  }
+}
+
+// ══ ASH PARTICLES ══════════════════════
+let ashParts=[];
+function spawnAsh(){
+  if(!cur.ash)return;
+  for(let i=0;i<3;i++){
+    ashParts.push({
+      x:Math.random()*W,y:-5,
+      vx:(Math.random()-.5)*.8,
+      vy:.4+Math.random()*.6,
+      size:.8+Math.random()*2,
+      op:.3+Math.random()*.4,
+      life:0,max:300+Math.random()*200,
+      rot:Math.random()*Math.PI*2,
+      rs:(Math.random()-.5)*.02,
+    });
+  }
+}
+if(!isMob)setInterval(()=>{if(cur.ash&&ashParts.length<60)spawnAsh();},200);
+
+// ══ DRAW ═══════════════════════════════
+function draw(){
+  bgCtx.clearRect(0,0,W,H);
+  const p=cur;
+
+  // bg bubbles
+  bubbles.forEach(b=>{
+    b.ph+=b.ps;
+    b.x+=b.vx;b.y+=b.vy+Math.sin(b.ph*.5)*.04;
+    if(b.x<-b.r)b.x=W+b.r;if(b.x>W+b.r)b.x=-b.r;
+    if(b.y<-b.r)b.y=H+b.r;if(b.y>H+b.r)b.y=-b.r;
+    const pulse=.5+Math.sin(b.ph)*.5;
+    const op=.028*pulse;
+    const g=bgCtx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);
+    g.addColorStop(0,`rgba(${p.r},${p.g},${p.b},${op})`);
+    g.addColorStop(.5,`rgba(${p.r},${p.g},${p.b},${op*.4})`);
+    g.addColorStop(1,`rgba(${p.r},${p.g},${p.b},0)`);
+    bgCtx.beginPath();bgCtx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    bgCtx.fillStyle=g;bgCtx.fill();
+  });
+
+  // ground haze
+  const gh=bgCtx.createLinearGradient(0,H*.7,0,H);
+  gh.addColorStop(0,`rgba(${p.r},${p.g},${p.b},0)`);
+  gh.addColorStop(1,`rgba(${p.r},${p.g},${p.b},.055)`);
+  bgCtx.fillStyle=gh;bgCtx.fillRect(0,H*.7,W,H*.3);
+
+  // ash particles
+  ashParts=ashParts.filter(a=>a.life<a.max);
+  ashParts.forEach(a=>{
+    a.x+=a.vx+Math.sin(a.life*.02)*.3;
+    a.y+=a.vy;a.rot+=a.rs;a.life++;
+    const fade=1-a.life/a.max;
+    bgCtx.save();
+    bgCtx.translate(a.x,a.y);bgCtx.rotate(a.rot);
+    bgCtx.fillStyle=`rgba(160,150,130,${a.op*fade*.6})`;
+    bgCtx.fillRect(-a.size/2,-a.size/2,a.size,a.size*.4);
+    bgCtx.restore();
+  });
+}
+
+// ══ FIREFLIES ══════════════════════════
+const NFF=isMob?12:28;
+class FF{
+  constructor(){this.init(true);}
+  init(r=false){
+    this.x=Math.random()*W;
+    this.y=r?Math.random()*H:H+20+Math.random()*28;
+    this.radius=Math.random()*.9+.25;
+    this.vx=(Math.random()-.5)*.07;
+    this.vy=-(Math.random()*.055+.015);
+    this.ph=Math.random()*Math.PI*2;
+    this.ps=Math.random()*.007+.003;
+    this.ba=Math.random()*.28+.06;
+    this.wa=Math.random()*Math.PI*2;
+    this.ws=(Math.random()-.5)*.002;
+    this.life=0;this.max=Math.random()*800+350;
+  }
+  update(){
+    this.ph+=this.ps;this.wa+=this.ws;
+    this.x+=this.vx+Math.cos(this.wa)*.035;
+    this.y+=this.vy;this.life++;
+    if(this.life>this.max||this.y<-14||this.x<-14||this.x>W+14)this.init(false);
+  }
+  draw(){
+    const a=Math.max(0,this.ba+Math.sin(this.ph)*.16);
+    const g=ffCtx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.radius*9);
+    g.addColorStop(0,`rgba(180,200,160,${a*.16})`);
+    g.addColorStop(1,'rgba(180,200,160,0)');
+    ffCtx.beginPath();ffCtx.arc(this.x,this.y,this.radius*9,0,Math.PI*2);
+    ffCtx.fillStyle=g;ffCtx.fill();
+    ffCtx.beginPath();ffCtx.arc(this.x,this.y,this.radius*.5,0,Math.PI*2);
+    ffCtx.fillStyle=`rgba(200,220,175,${a})`;ffCtx.fill();
+  }
+}
+const flies=Array.from({length:NFF},()=>new FF());
+
+// ══ AMBIENT ════════════════════════════
+const AMB={
+  cover:'rgba(0,0,0,0)',prologue:'rgba(20,12,6,.038)',
+  ch1:'rgba(8,11,20,.042)',ch2:'rgba(7,10,18,.040)',ch3:'rgba(10,13,22,.042)',
+  ch4:'rgba(14,16,22,.038)',ch5:'rgba(7,10,18,.040)',ch6:'rgba(8,11,20,.040)',
+  ch7:'rgba(22,18,7,.038)',ch8:'rgba(28,11,3,.042)',ch9:'rgba(8,12,22,.040)',
+  ch10:'rgba(14,12,20,.038)',ch11:'rgba(24,9,3,.042)',ch12:'rgba(10,13,22,.040)',
+  ch13:'rgba(30,12,3,.045)',ch14:'rgba(10,14,25,.040)',ch15:'rgba(32,10,3,.045)',
+  ch16:'rgba(10,16,10,.038)',ch17:'rgba(14,11,22,.042)',ch18:'rgba(7,10,16,.038)',
+  epilogue:'rgba(14,16,8,.036)',
+};
+const ov=document.getElementById('ambient-overlay');
+
+// ══ LOOP ═══════════════════════════════
+let fr=0;
+function loop(){
+  requestAnimationFrame(loop);fr++;
+  if(isMob&&fr%2!==0)return;
+  if(mt<1){
+    mt=Math.min(1,mt+MS);
+    ['r','g','b','sp'].forEach(k=>{if(cur[k]!==undefined)cur[k]+=(tgt[k]-cur[k])*mt;});
+    cur.ash=tgt.ash;
+    bubbles.forEach(b=>{b.vx=(Math.random()-.5)*cur.sp;b.vy=(Math.random()-.5)*cur.sp*.55;});
+  }
+  draw();
+  ffCtx.clearRect(0,0,W,H);
+  flies.forEach(f=>{f.update();f.draw();});
+}
+
+resize();loop();
+window.addEventListener('resize',resize);
+
+// ══ CHAPTER DETECTION ══════════════════
+document.querySelectorAll('[data-ch]').forEach(el=>{
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const ch=el.dataset.ch;
+        setProfile(ch);
+        if(AMB[ch])ov.style.backgroundColor=AMB[ch];
+      }
+    });
+  },{threshold:.2}).observe(el);
+});
+
+// ══ TITLE GLITCH ═══════════════════════
+function setupGlitch(id){
+  const el=document.getElementById(id);if(!el)return;
+  const t=el.textContent;el.textContent='';
+  [...t].forEach(c=>{const s=document.createElement('span');s.className='char-glitch';s.textContent=c;el.appendChild(s);});
+}
+setupGlitch('title-main');setupGlitch('title-sub');
+function rndGlitch(){
+  const spans=document.querySelectorAll('.char-glitch');if(!spans.length)return;
+  const s=spans[Math.floor(Math.random()*spans.length)];
+  s.classList.add('glitching');
+  setTimeout(()=>s.classList.remove('glitching'),300);
+  setTimeout(rndGlitch,7000+Math.random()*12000);
+}
+setTimeout(rndGlitch,5000);
+setTimeout(()=>{const tb=document.getElementById('title-block');if(tb)tb.style.animation='titleFloat 9s ease-in-out infinite';},4500);
+
+// ══ BEGIN BUTTON ═══════════════════════
+document.getElementById('begin-btn').addEventListener('click',()=>{
+  document.getElementById('prologue-start').scrollIntoView({behavior:'smooth'});
+});
+
+// ══ SCROLL REVEAL ══════════════════════
+document.querySelectorAll('.reveal').forEach(r=>{
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+  },{threshold:.07}).observe(r);
+});
+</script>
+</body>
+</html>
